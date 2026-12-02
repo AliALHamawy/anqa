@@ -12,27 +12,22 @@ body {
 }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
+/* window — one smooth diagonal gradient across the whole app, not two
+   separate blurred dots. Top-left is warmest, bottom-right fades toward
+   the plain app background. */
 .window {
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background: var(--bg-app);
+  background:
+    radial-gradient(140% 120% at 0% 0%, var(--bg-glow-1) 0%, transparent 62%),
+    radial-gradient(140% 120% at 100% 100%, var(--bg-glow-2) 0%, transparent 62%),
+    var(--bg-app);
 }
-.window::before, .window::after {
-  content: ""; position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
-}
-.window::before {
-  width: 640px; height: 640px; left: -120px; top: -160px;
-  background: radial-gradient(circle, var(--bg-glow-1) 0%, transparent 70%); opacity: .55;
-}
-.window::after {
-  width: 620px; height: 620px; right: -140px; bottom: -200px;
-  background: radial-gradient(circle, var(--bg-glow-2) 0%, transparent 70%); opacity: .55;
-}
-.window > * { position: relative; z-index: 1; }
 
+/* title bar */
 .titlebar {
   -webkit-app-region: drag;
   display: flex; align-items: center; gap: 12px;
@@ -52,6 +47,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .winctl button:hover { background: var(--accent-soft); color: var(--text-primary); }
 .winctl .close:hover { background: #e5484d; color: #fff; }
 
+/* body */
 .body { display: flex; flex: 1; min-height: 0; }
 .activity { width: 52px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; flex-shrink: 0; }
 .activity .spacer { flex: 1; }
