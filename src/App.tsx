@@ -82,7 +82,7 @@ export default function App() {
         <ActivityBar />
         <Explorer rootPath={rootPath} activePath={active ?? ""} onOpenFile={openFile} />
         <div className="main">
-          <EditorArea tabs={tabs} active={active} onSelect={setActive} onClose={closeTab} onChange={changeContent} />
+          <EditorArea tabs={tabs} active={active} theme="dark" onSelect={setActive} onClose={closeTab} onChange={changeContent} />
           <TerminalPanel />
         </div>
       </div>

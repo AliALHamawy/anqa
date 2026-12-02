@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
-import Editor from "@monaco-editor/react";
+import Editor, { type Monaco } from "@monaco-editor/react";
 import type { OpenTab } from "../App";
+import { defineAnqaThemes } from "../lib/monacoTheme";
 
-// Guess the Monaco language from the file extension. Falls back to plain text.
 function languageFor(name: string): string {
   const ext = name.split(".").pop()?.toLowerCase();
   const map: Record<string, string> = {
@@ -12,14 +12,22 @@ function languageFor(name: string): string {
   return map[ext ?? ""] ?? "plaintext";
 }
 
-export function EditorArea({ tabs, active, onSelect, onClose, onChange }: {
+// Runs once, before the editor mounts, so our theme is ready the first time
+// Editor tries to use it. "theme" must be set to the exact string we define here.
+function handleBeforeMount(monaco: Monaco) {
+  defineAnqaThemes(monaco);
+}
+
+export function EditorArea({ tabs, active, theme, onSelect, onClose, onChange }: {
   tabs: OpenTab[];
   active: string | null;
+  theme: "dark" | "light";
   onSelect: (path: string) => void;
   onClose: (path: string) => void;
   onChange: (path: string, value: string) => void;
 }) {
   const activeTab = tabs.find((t) => t.path === active);
+  const monacoTheme = theme === "dark" ? "anqa-dark" : "anqa-light";
 
   return (
     <>
@@ -39,13 +47,21 @@ export function EditorArea({ tabs, active, onSelect, onClose, onChange }: {
             path={activeTab.path}
             defaultLanguage={languageFor(activeTab.name)}
             defaultValue={activeTab.content}
-            theme="vs-dark"
+            theme={monacoTheme}
+            beforeMount={handleBeforeMount}
             onChange={(value) => onChange(activeTab.path, value ?? "")}
             options={{
               fontFamily: "'Geist Mono Variable', monospace",
+              fontLigatures: true,
               fontSize: 13,
+              lineHeight: 24,
               minimap: { enabled: false },
               automaticLayout: true,
+              padding: { top: 14 },
+              renderLineHighlight: "all",
+              scrollBeyondLastLine: false,
+              smoothScrolling: true,
+              cursorBlinking: "smooth",
             }}
           />
         ) : (
