@@ -2,17 +2,18 @@ import { Minus, Square, X } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Logo } from "./Logo";
 
-const MENUS = ["File", "Edit", "View", "Terminal", "Help"];
 const appWindow = getCurrentWindow();
 
-export function TitleBar({ projectName }: { projectName: string }) {
+export function TitleBar({ projectName, onOpenFolder }: { projectName: string; onOpenFolder: () => void }) {
   return (
     <div className="titlebar" onDoubleClick={() => appWindow.toggleMaximize()}>
       <Logo />
       <span className="brand">Anqa</span>
-      {MENUS.map((m) => (
-        <button key={m} className="menu">{m}</button>
-      ))}
+      <button className="menu" onClick={onOpenFolder}>File</button>
+      <button className="menu">Edit</button>
+      <button className="menu">View</button>
+      <button className="menu">Terminal</button>
+      <button className="menu">Help</button>
       <div className="spacer" />
       <span className="pill">{projectName}</span>
       <div className="spacer" />

@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, File, Folder, LayoutGrid, Search, SlidersHorizontal } from "lucide-react";
+import { readDir, type FsEntry } from "../lib/fs";
 
 export function ActivityBar() {
   return (
@@ -12,38 +14,68 @@ export function ActivityBar() {
   );
 }
 
-type Item = { name: string; depth: number; kind: "dir-open" | "dir" | "file" };
+// One row of the tree. Folders fetch their children only once, the first time
+// they're opened — this is the "lazy loading" the plan calls for.
+function TreeNode({ entry, depth, activePath, onOpenFile }: {
+  entry: FsEntry; depth: number; activePath: string; onOpenFile: (e: FsEntry) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [children, setChildren] = useState<FsEntry[] | null>(null);
 
-const TREE: Item[] = [
-  { name: "my-react-app", depth: 0, kind: "dir-open" },
-  { name: "src", depth: 1, kind: "dir-open" },
-  { name: "App.tsx", depth: 2, kind: "file" },
-  { name: "main.tsx", depth: 2, kind: "file" },
-  { name: "index.css", depth: 2, kind: "file" },
-  { name: "components", depth: 1, kind: "dir" },
-  { name: "public", depth: 1, kind: "dir" },
-  { name: "package.json", depth: 1, kind: "file" },
-  { name: "vite.config.ts", depth: 1, kind: "file" },
-  { name: "tsconfig.json", depth: 1, kind: "file" },
-];
+  const toggle = async () => {
+    if (!entry.is_dir) {
+      onOpenFile(entry);
+      return;
+    }
+    if (!expanded && children === null) {
+      try {
+        setChildren(await readDir(entry.path));
+      } catch (e) {
+        console.error(e);
+        setChildren([]);
+      }
+    }
+    setExpanded((v) => !v);
+  };
 
-export function Explorer({ active, onOpen }: { active: string; onOpen: (name: string) => void }) {
+  return (
+    <>
+      <button
+        className={`row ${depth === 0 ? "root" : ""} ${!entry.is_dir && entry.path === activePath ? "active" : ""}`}
+        style={{ paddingLeft: 8 + depth * 14 }}
+        onClick={toggle}
+      >
+        {entry.is_dir ? (expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />) : (
+          <File size={13} style={{ marginLeft: 18 }} />
+        )}
+        {entry.name}
+      </button>
+      {entry.is_dir && expanded && children?.map((c) => (
+        <TreeNode key={c.path} entry={c} depth={depth + 1} activePath={activePath} onOpenFile={onOpenFile} />
+      ))}
+    </>
+  );
+}
+
+export function Explorer({ rootPath, activePath, onOpenFile }: {
+  rootPath: string | null; activePath: string; onOpenFile: (e: FsEntry) => void;
+}) {
+  const [root, setRoot] = useState<FsEntry | null>(null);
+
+  useEffect(() => {
+    if (!rootPath) { setRoot(null); return; }
+    const name = rootPath.replace(/[/\\]+$/, "").split(/[/\\]/).pop() ?? rootPath;
+    setRoot({ name, path: rootPath, is_dir: true });
+  }, [rootPath]);
+
   return (
     <aside className="explorer">
       <div className="label">EXPLORER</div>
-      {TREE.map((it) => (
-        <button
-          key={it.name}
-          className={`row ${it.depth === 0 ? "root" : ""} ${it.kind === "file" && it.name === active ? "active" : ""}`}
-          style={{ paddingLeft: 8 + it.depth * 14 }}
-          onClick={() => it.kind === "file" && onOpen(it.name)}
-        >
-          {it.kind === "dir-open" && <ChevronDown size={12} />}
-          {it.kind === "dir" && <ChevronRight size={12} />}
-          {it.kind === "file" && <File size={13} style={{ marginLeft: 18 }} />}
-          {it.name}
-        </button>
-      ))}
+      {root ? (
+        <TreeNode entry={root} depth={0} activePath={activePath} onOpenFile={onOpenFile} />
+      ) : (
+        <div className="row muted" style={{ cursor: "default" }}>No folder open</div>
+      )}
     </aside>
   );
 }
