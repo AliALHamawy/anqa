@@ -1,0 +1,53 @@
+/* Anqa design tokens — from the Figma file "Forge Lite - IDE Screens" */
+:root,
+[data-theme="dark"] {
+  --bg-app: #14110f;
+  --bg-glow-1: #7a3b1e;
+  --bg-glow-2: #5b2a3a;
+  --glass-panel: #2a24208c;
+  --glass-panel-strong: #241f1bc7;
+  --glass-stroke: #ffffff1f;
+  --glass-stroke-soft: #ffffff12;
+  --text-primary: #f3ebe4;
+  --text-secondary: #b7a99d;
+  --text-muted: #7e7166;
+  --accent-primary: #ff9a66;
+  --accent-soft: #ff9a6629;
+  --accent-ai: #ff7ab0;
+  --accent-ai-soft: #ff7ab029;
+  --editor-bg: #1a1613e0;
+  --editor-gutter: #6e6259;
+  --editor-line-highlight: #ff9a661a;
+  --syntax-keyword: #ff7ab0;
+  --syntax-string: #8fd9a8;
+  --syntax-function: #ffb085;
+  --syntax-number: #f2be55;
+  --syntax-type: #7cc4e4;
+  --status-success: #5bd79b;
+}
+
+[data-theme="light"] {
+  --bg-app: #f4ede6;
+  --bg-glow-1: #ffc9a8;
+  --bg-glow-2: #f6b6c4;
+  --glass-panel: #ffffff8c;
+  --glass-panel-strong: #ffffffc7;
+  --glass-stroke: #ffffffe5;
+  --glass-stroke-soft: #8a6a5524;
+  --text-primary: #2b211b;
+  --text-secondary: #6f5f54;
+  --text-muted: #a39385;
+  --accent-primary: #e8743b;
+  --accent-soft: #e8743b1f;
+  --accent-ai: #c2417a;
+  --accent-ai-soft: #c2417a1f;
+  --editor-bg: #fffdfbeb;
+  --editor-gutter: #b9a89b;
+  --editor-line-highlight: #f0a87824;
+  --syntax-keyword: #c2417a;
+  --syntax-string: #3e8e5b;
+  --syntax-function: #c25a1c;
+  --syntax-number: #a8741a;
+  --syntax-type: #2f7fa3;
+  --status-success: #2f9e6b;
+}
